@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Book Catalogue – Campus Library Desk{% endblock %}
+{% block breadcrumb_label %}Book Catalogue{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-eyebrow">
+      <i class="bi bi-journals"></i>
+      <span>Collection Directory</span>
+    </div>
+    <h1 class="page-title">Book Catalogue</h1>
+    <p class="page-subtitle">Explore the campus collection, check real-time availability, and borrow books.</p>
+  </div>
+  {% if is_librarian %}
+  <div class="header-actions">
+    <a href="{% url 'add_book' %}" class="btn-primary-custom">
+      <i class="bi bi-plus-circle"></i>Add New Book
+    </a>
+  </div>
+  {% endif %}
+</div>
+
+<!-- ═══════════════════ SEARCH & FILTER BAR ═══════════════════ -->
+<div class="card-panel mb-4">
+  <div class="catalogue-search-bar">
+    <form method="get" class="catalogue-search-wrap">
+      <div class="catalogue-input-box">
+        <i class="bi bi-search search-icon-abs"></i>
+        <input
+          type="text"
+          name="q"
+          class="catalogue-search-input"
+          placeholder="Search by Book ID (e.g. BK-001), book title, or author name…"
+          value="{{ search_q }}"
+        />
+        {% if search_q %}
+        <a href="{% url 'catalogue' %}" class="catalogue-clear-btn" title="Clear search" aria-label="Clear search">
+          <i class="bi bi-x-circle-fill"></i>
+        </a>
+        {% endif %}
+      </div>
+      <button type="submit" class="btn-primary-custom">
+        <i class="bi bi-search"></i>Search
+      </button>
+    </form>
+
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mt-3 pt-3" style="border-top: 1px solid var(--border);">
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <span class="text-muted-cell" style="font-size: 12px; font-weight: 600;">Availability:</span>
+        <div class="filter-pills" id="catalogue-avail-filter">
+          <button type="button" class="filter-pill-btn active" data-avail="all">All Books</button>
+          <button type="button" class="filter-pill-btn" data-avail="available">Available</button>
+          <button type="button" class="filter-pill-btn" data-avail="unavailable">Not Available</button>
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+        <span class="badge-count">{{ books|length }} titles</span>
+        <div class="filter-pills" id="catalogue-view-toggle">
+          <button type="button" class="filter-pill-btn active" data-view="grid" title="Card Grid View">
+            <i class="bi bi-grid-fill me-1"></i>Cards
+          </button>
+          <button type="button" class="filter-pill-btn" data-view="table" title="Table View">
+            <i class="bi bi-list-ul me-1"></i>Table
+          </button>
+        </div>
+      </div>
+    </div>
+
+    {% if search_q %}
+    <div class="search-result-hint">
+      Showing results for "<strong>{{ search_q }}</strong>" &mdash; {{ books|length }} book(s) found
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% if books %}
+<!-- ═══════════════════ VISUAL BOOK CARD GRID ═══════════════════ -->
+<div class="catalogue-grid" id="catalogue-grid-view">
+  {% for book in books %}
+  {% cycle '/static/images/cover-1.svg' '/static/images/cover-2.svg' '/static/images/cover-3.jpg' '/static/images/cover-4.jpg' as cover_img silent %}
+  <article class="book-card" data-available="{% if book.available_copies > 0 %}available{% else %}unavailable{% endif %}">
+    <div class="book-card-cover">
+      <img src="{{ cover_img }}" alt="{{ book.title }} cover" onerror="this.src='/static/images/cover-placeholder.svg'" />
+      <div class="book-card-cover-overlay">
+        <div class="book-card-top-meta">
+          <span class="book-cover-id">{{ book.book_id }}</span>
+          {% if book.available_copies > 0 %}
+            <span class="avail-badge avail-yes"><i class="bi bi-check-circle-fill"></i>Available</span>
+          {% else %}
+            <span class="avail-badge avail-no"><i class="bi bi-x-circle-fill"></i>Not Available</span>
+          {% endif %}
+        </div>
+        <div>
+          <h3 class="book-cover-title">{{ book.title }}</h3>
+          <div class="book-cover-author">{{ book.author }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="book-card-body">
+      <div>
+        <h3 class="book-card-title">{{ book.title }}</h3>
+        <p class="book-card-author">{{ book.author }}</p>
+      </div>
+
+      <div class="book-card-footer">
+        <div class="book-copies-meta">
+          <strong>{{ book.available_copies }}</strong> / {{ book.total_copies }} copies
+        </div>
+
+        {% if is_librarian %}
+          <div class="action-group">
+            <a href="{% url 'edit_book' book.pk %}" class="btn-action btn-action-edit" title="Edit Book">
+              <i class="bi bi-pencil"></i>
+            </a>
+            <a href="{% url 'delete_book' book.pk %}" class="btn-action btn-action-delete" title="Delete Book">
+              <i class="bi bi-trash"></i>
+            </a>
+          </div>
+        {% else %}
+          {% if book.available_copies > 0 %}
+            <a href="{% url 'issue_book' book.pk %}" class="btn-action btn-action-issue">
+              <i class="bi bi-bookmark-plus"></i>Issue
+            </a>
+          {% else %}
+            <span class="btn-action btn-action-disabled">
+              <i class="bi bi-bookmark-x"></i>Out
+            </span>
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+
+<!-- ═══════════════════ ALTERNATE TABLE VIEW ═══════════════════ -->
+<div class="card-panel d-none" id="catalogue-table-view">
+  <div class="card-panel-header">
+    <h2 class="card-panel-title">
+      <i class="bi bi-collection"></i>Library Collection
+    </h2>
+    <span class="badge-count">{{ books|length }} titles</span>
+  </div>
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Book ID</th>
+          <th>Title</th>
+          <th>Author</th>
+          <th class="text-center">Total Copies</th>
+          <th class="text-center">Available</th>
+          <th>Status</th>
+          <th>{% if is_librarian %}Manage{% else %}Action{% endif %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for book in books %}
+        <tr data-available="{% if book.available_copies > 0 %}available{% else %}unavailable{% endif %}">
+          <td><span class="book-id-badge">{{ book.book_id }}</span></td>
+          <td class="book-title-cell">{{ book.title }}</td>
+          <td class="text-muted-cell">{{ book.author }}</td>
+          <td class="text-center tabular-nums">{{ book.total_copies }}</td>
+          <td class="text-center tabular-nums"><strong style="color: var(--text-strong);">{{ book.available_copies }}</strong></td>
+          <td>
+            {% if book.available_copies > 0 %}
+              <span class="avail-badge avail-yes"><i class="bi bi-check-circle-fill"></i>Available</span>
+            {% else %}
+              <span class="avail-badge avail-no"><i class="bi bi-x-circle-fill"></i>Not Available</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if is_librarian %}
+            <div class="action-group">
+              <a href="{% url 'edit_book' book.pk %}" class="btn-action btn-action-edit"><i class="bi bi-pencil"></i>Edit</a>
+              <a href="{% url 'delete_book' book.pk %}" class="btn-action btn-action-delete"><i class="bi bi-trash"></i>Delete</a>
+            </div>
+            {% else %}
+              {% if book.available_copies > 0 %}
+                <a href="{% url 'issue_book' book.pk %}" class="btn-action btn-action-issue"><i class="bi bi-bookmark-plus"></i>Issue Book</a>
+              {% else %}
+                <span class="btn-action btn-action-disabled"><i class="bi bi-bookmark-x"></i>Unavailable</span>
+              {% endif %}
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% else %}
+<div class="card-panel">
+  <div class="empty-state">
+    <div class="empty-state-illustration">
+      <img src="/static/images/empty-books.jpg" alt="No books found" onerror="this.style.display='none'" />
+    </div>
+    <div class="empty-state-title">No books found</div>
+    <div class="empty-state-desc">
+      {% if search_q %}
+        No books matched "<strong>{{ search_q }}</strong>". Try another keyword or clear your search.
+      {% else %}
+        The library catalogue is currently empty.
+        {% if is_librarian %}<a href="{% url 'add_book' %}">Add a book</a> to begin.{% endif %}
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

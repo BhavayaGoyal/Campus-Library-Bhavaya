@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}Return Book – Campus Library Desk{% endblock %}
+{% block breadcrumb_label %}Return Book{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-eyebrow">
+      <i class="bi bi-arrow-return-left"></i>
+      <span>Circulation Desk</span>
+    </div>
+    <h1 class="page-title">Return Book</h1>
+    <p class="page-subtitle">Submit your return date to compute any applicable late fine and complete return.</p>
+  </div>
+  <div class="header-actions">
+    <a href="{% url 'student_dashboard' %}" class="btn-secondary-custom">
+      <i class="bi bi-arrow-left"></i>Back to Dashboard
+    </a>
+  </div>
+</div>
+
+<div class="issue-return-layout">
+  <!-- LEFT: VISUAL BOOK COVER & LOAN TIMELINE -->
+  <div class="book-info-card">
+    <div class="book-cover-visual">
+      <img src="/static/images/cover-2.svg" alt="{{ issue.book.title }}" onerror="this.src='/static/images/cover-placeholder.svg'" />
+      <div class="book-card-cover-overlay">
+        <div class="book-card-top-meta">
+          <span class="book-cover-id">{{ issue.book.book_id }}</span>
+        </div>
+        <div>
+          <h2 class="book-cover-title">{{ issue.book.title }}</h2>
+          <p class="book-cover-author"><i class="bi bi-person me-1"></i>{{ issue.book.author }}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="book-timeline">
+      <div class="timeline-item">
+        <span><i class="bi bi-calendar-check me-2"></i>Issued On</span>
+        <strong>{{ issue.issue_date|date:"d M Y" }}</strong>
+      </div>
+      <div class="timeline-item {% if issue.is_overdue %}timeline-overdue{% endif %}">
+        <span><i class="bi bi-calendar-x me-2"></i>Due Date</span>
+        <strong>
+          {{ issue.due_date|date:"d M Y" }}
+          {% if issue.is_overdue %}
+            <span class="overdue-tag">Overdue</span>
+          {% endif %}
+        </strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: RETURN FORM / FINE CONFIRMATION -->
+  <div class="confirm-card">
+    {% if show_confirm %}
+    <div class="confirm-panel {% if calculated_fine > 0 %}confirm-panel-warning{% else %}confirm-panel-success{% endif %}">
+      <div class="confirm-panel-icon">
+        <i class="bi bi-{% if calculated_fine > 0 %}exclamation-triangle-fill{% else %}check-circle-fill{% endif %}"></i>
+      </div>
+      <div>
+        <h3 class="confirm-title">
+          {% if calculated_fine > 0 %}Late Fine Calculated{% else %}On-Time Return — No Fine{% endif %}
+        </h3>
+        <p class="confirm-desc">
+          Returning on <strong>{{ return_date|date:"d M Y" }}</strong>
+        </p>
+      </div>
+    </div>
+
+    <div class="fine-breakdown">
+      <div class="fine-row">
+        <span>Due Date</span>
+        <strong class="tabular-nums">{{ issue.due_date|date:"d M Y" }}</strong>
+      </div>
+      <div class="fine-row">
+        <span>Selected Return Date</span>
+        <strong class="tabular-nums">{{ return_date|date:"d M Y" }}</strong>
+      </div>
+      {% if calculated_fine > 0 %}
+      <div class="fine-row fine-row-highlight">
+        <span><i class="bi bi-currency-rupee me-1"></i>Total Fine Payable</span>
+        <span class="fine-total">₹{{ calculated_fine }}</span>
+      </div>
+      {% else %}
+      <div class="fine-row fine-row-ok">
+        <span>Fine Payable</span>
+        <span>₹0.00 (Returned on time)</span>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="confirm-notice {% if calculated_fine > 0 %}confirm-notice-warn{% endif %}">
+      <i class="bi bi-info-circle-fill"></i>
+      <span>
+        {% if calculated_fine > 0 %}
+          A late fine of <strong>₹{{ calculated_fine }}</strong> will be recorded (₹2/day after due date, maximum ₹50).
+        {% else %}
+          Thank you for returning the book on time. Zero late fine will be charged.
+        {% endif %}
+      </span>
+    </div>
+
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="return_date" value="{{ return_date|date:'Y-m-d' }}" />
+      <input type="hidden" name="confirmed" value="yes" />
+      <div class="form-actions">
+        <a href="{% url 'return_book' issue.pk %}" class="btn-secondary-custom">
+          <i class="bi bi-arrow-left"></i>Change Date
+        </a>
+        <button type="submit" class="btn-primary-custom">
+          <i class="bi bi-check2-circle"></i>Confirm Return
+        </button>
+      </div>
+    </form>
+
+    {% else %}
+    <div class="confirm-panel confirm-panel-return">
+      <div class="confirm-panel-icon"><i class="bi bi-calendar-event-fill"></i></div>
+      <div>
+        <h3 class="confirm-title">Select Return Date</h3>
+        <p class="confirm-desc">Enter the return date to calculate any applicable fine on the server.</p>
+      </div>
+    </div>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      <div class="form-group-custom">
+        <label class="form-label-custom" for="{{ form.return_date.id_for_label }}">
+          <i class="bi bi-calendar-event"></i>Return Date
+        </label>
+        {{ form.return_date }}
+        {% if form.return_date.errors %}
+          <div class="form-error">{{ form.return_date.errors.0 }}</div>
+        {% endif %}
+        <div class="form-hint">Must be on or after the issue date ({{ issue.issue_date|date:"d M Y" }})</div>
+      </div>
+
+      <div class="confirm-notice mt-3">
+        <i class="bi bi-info-circle-fill"></i>
+        <span>Fine policy: ₹2 per day after {{ issue.due_date|date:"d M Y" }}, capped at ₹50 per book.</span>
+      </div>
+
+      <div class="form-actions">
+        <a href="{% url 'student_dashboard' %}" class="btn-secondary-custom">
+          <i class="bi bi-x-circle"></i>Cancel
+        </a>
+        <button type="submit" class="btn-primary-custom">
+          <i class="bi bi-calculator"></i>Calculate Fine &amp; Proceed
+        </button>
+      </div>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

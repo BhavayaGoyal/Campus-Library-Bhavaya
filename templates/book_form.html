@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} – Campus Library Desk{% endblock %}
+{% block breadcrumb_label %}{{ action }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-eyebrow">
+      <i class="bi bi-journals"></i>
+      <span>Catalogue Management</span>
+    </div>
+    <h1 class="page-title">{{ action }}</h1>
+    <p class="page-subtitle">{% if action == 'Add Book' %}Register a new title into the campus library collection{% else %}Update inventory and bibliographic details{% endif %}</p>
+  </div>
+  <div class="header-actions">
+    <a href="{% url 'catalogue' %}" class="btn-secondary-custom">
+      <i class="bi bi-arrow-left"></i>Back to Catalogue
+    </a>
+  </div>
+</div>
+
+<div class="form-card">
+  <div class="form-section-title">Book Information</div>
+  <form method="post" novalidate>
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+    <div class="alert-flash alert-flash-danger mb-4">
+      <i class="bi bi-exclamation-triangle-fill"></i>
+      <span>{{ form.non_field_errors.0 }}</span>
+    </div>
+    {% endif %}
+
+    <div class="form-row-2">
+      <div class="form-group-custom">
+        <label class="form-label-custom" for="{{ form.book_id.id_for_label }}">
+          <i class="bi bi-bookmark"></i>Book ID
+        </label>
+        {{ form.book_id }}
+        {% if form.book_id.errors %}
+          <div class="form-error">{{ form.book_id.errors.0 }}</div>
+        {% endif %}
+        <div class="form-hint">Unique identifier, e.g. BK-021</div>
+      </div>
+
+      <div class="form-group-custom">
+        <label class="form-label-custom" for="{{ form.author.id_for_label }}">
+          <i class="bi bi-person"></i>Author
+        </label>
+        {{ form.author }}
+        {% if form.author.errors %}
+          <div class="form-error">{{ form.author.errors.0 }}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="form-group-custom mt-3">
+      <label class="form-label-custom" for="{{ form.title.id_for_label }}">
+        <i class="bi bi-book"></i>Book Title
+      </label>
+      {{ form.title }}
+      {% if form.title.errors %}
+        <div class="form-error">{{ form.title.errors.0 }}</div>
+      {% endif %}
+    </div>
+
+    <div class="form-row-2 mt-3">
+      <div class="form-group-custom">
+        <label class="form-label-custom" for="{{ form.total_copies.id_for_label }}">
+          <i class="bi bi-layers"></i>Total Copies
+        </label>
+        {{ form.total_copies }}
+        {% if form.total_copies.errors %}
+          <div class="form-error">{{ form.total_copies.errors.0 }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-group-custom">
+        <label class="form-label-custom" for="{{ form.available_copies.id_for_label }}">
+          <i class="bi bi-check-circle"></i>Available Copies
+        </label>
+        {{ form.available_copies }}
+        {% if form.available_copies.errors %}
+          <div class="form-error">{{ form.available_copies.errors.0 }}</div>
+        {% endif %}
+        <div class="form-hint">Must not exceed total copies</div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <a href="{% url 'catalogue' %}" class="btn-secondary-custom">
+        <i class="bi bi-x-circle"></i>Cancel
+      </a>
+      <button type="submit" class="btn-primary-custom">
+        <i class="bi bi-{% if action == 'Add Book' %}plus-circle{% else %}check-circle{% endif %}"></i>
+        {{ action }}
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}

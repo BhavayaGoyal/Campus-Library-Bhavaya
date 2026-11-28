@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" fill="none">
+  <rect width="480" height="300" fill="#F7F4F2"/>
+  <!-- Architectural arch backdrop -->
+  <path d="M90 265V130C90 72 137 25 195 25H285C343 25 390 72 390 130V265" stroke="#E8E2E1" stroke-width="2" fill="#FFFFFF"/>
+  <path d="M120 265V138C120 92 157 55 203 55H277C323 55 360 92 360 138V265" stroke="#D7B9BD" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <!-- Desk surface -->
+  <line x1="40" y1="265" x2="440" y2="265" stroke="#242124" stroke-width="3" stroke-linecap="round"/>
+  <!-- Stacked books -->
+  <rect x="112" y="232" width="136" height="31" rx="4" fill="#242124"/>
+  <rect x="120" y="238" width="120" height="4" rx="2" fill="#987782" opacity="0.6"/>
+  <rect x="124" y="203" width="118" height="29" rx="4" fill="#542633"/>
+  <rect x="132" y="209" width="100" height="4" rx="2" fill="#D7B9BD" opacity="0.7"/>
+  <rect x="136" y="177" width="96" height="26" rx="4" fill="#987782"/>
+  <path d="M210 177V216L203 210L196 216V177H210Z" fill="#D7B9BD"/>
+  <!-- Upright open book / lamp -->
+  <path d="M312 265V155" stroke="#242124" stroke-width="4" stroke-linecap="round"/>
+  <rect x="292" y="257" width="40" height="8" rx="4" fill="#242124"/>
+  <path d="M312 155C312 135 288 122 272 135" stroke="#242124" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M250 142C250 128 263 118 278 122L294 148H246L250 142Z" fill="#542633"/>
+  <!-- Warm lamp glow -->
+  <polygon points="248,148 292,148 318,225 222,225" fill="#D7B9BD" opacity="0.22"/>
+  <!-- Floating subtle leaves / stars -->
+  <circle cx="88" cy="84" r="5" fill="#D7B9BD"/>
+  <circle cx="395" cy="72" r="4" fill="#987782" opacity="0.5"/>
+</svg>

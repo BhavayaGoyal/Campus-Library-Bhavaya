@@ -1,0 +1,346 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Librarian Dashboard – Campus Library Desk{% endblock %}
+{% block breadcrumb_label %}Librarian Dashboard{% endblock %}
+
+{% block content %}
+<!-- ═══════════════════ EXECUTIVE HEADER ═══════════════════ -->
+<div class="page-header">
+  <div>
+    <div class="page-eyebrow">
+      <i class="bi bi-shield-check"></i>
+      <span>Administration &amp; Circulation</span>
+    </div>
+    <h1 class="page-title">Librarian Dashboard</h1>
+    <p class="page-subtitle">Monitor collection inventory, active circulation, overdue returns, and student accounts.</p>
+  </div>
+  <div class="header-actions">
+    <a href="{% url 'catalogue' %}" class="btn-secondary-custom">
+      <i class="bi bi-journals"></i>Catalogue
+    </a>
+    <a href="{% url 'register_student' %}" class="btn-secondary-custom">
+      <i class="bi bi-person-plus"></i>Register Student
+    </a>
+    <a href="{% url 'add_book' %}" class="btn-primary-custom">
+      <i class="bi bi-plus-circle"></i>Add Book
+    </a>
+  </div>
+</div>
+
+<!-- ═══════════════════ PRIMARY 4 KPI CARDS ═══════════════════ -->
+<div class="stats-grid">
+
+  <div class="stat-card stat-card-primary">
+    <div class="stat-card-top">
+      <span class="stat-card-label">Total Books</span>
+      <div class="stat-card-icon"><i class="bi bi-collection"></i></div>
+    </div>
+    <div>
+      <div class="stat-card-value">{{ total_books }}</div>
+      <div class="stat-card-meta mt-1">unique titles in catalogue</div>
+    </div>
+  </div>
+
+  <div class="stat-card stat-card-success">
+    <div class="stat-card-top">
+      <span class="stat-card-label">Available Copies</span>
+      <div class="stat-card-icon"><i class="bi bi-check-circle"></i></div>
+    </div>
+    <div>
+      <div class="stat-card-value">{{ available_copies }}</div>
+      <div class="stat-card-meta mt-1">ready for immediate issue</div>
+    </div>
+  </div>
+
+  <div class="stat-card stat-card-warning">
+    <div class="stat-card-top">
+      <span class="stat-card-label">Currently Issued</span>
+      <div class="stat-card-icon"><i class="bi bi-book"></i></div>
+    </div>
+    <div>
+      <div class="stat-card-value">{{ currently_issued }}</div>
+      <div class="stat-card-meta mt-1">active student loans</div>
+    </div>
+  </div>
+
+  <div class="stat-card stat-card-danger">
+    <div class="stat-card-top">
+      <span class="stat-card-label">Overdue Books</span>
+      <div class="stat-card-icon"><i class="bi bi-exclamation-triangle"></i></div>
+    </div>
+    <div>
+      <div class="stat-card-value">{{ overdue_count }}</div>
+      <div class="stat-card-meta mt-1">past 7-day due date</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════ INVENTORY DISTRIBUTION & SHORTCUTS ═══════════════════ -->
+<div class="card-panel mb-4">
+  <div class="card-panel-body">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+      <div class="secondary-metric-group">
+        <div class="secondary-metric-item">
+          <i class="bi bi-layers"></i>
+          <span>Total Book Copies: <strong>{{ total_copies }}</strong></span>
+        </div>
+        <div class="secondary-metric-item">
+          <i class="bi bi-people"></i>
+          <span>Registered Students: <strong>{{ total_students }}</strong></span>
+        </div>
+      </div>
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <a href="{% url 'add_book' %}" class="btn-action btn-action-issue">
+          <i class="bi bi-plus-lg"></i>New Book
+        </a>
+        <a href="{% url 'register_student' %}" class="btn-action btn-action-edit">
+          <i class="bi bi-person-plus"></i>New Student
+        </a>
+        <a href="{% url 'catalogue' %}" class="btn-action btn-action-done">
+          <i class="bi bi-sliders"></i>Manage Catalogue
+        </a>
+      </div>
+    </div>
+
+    {% if total_copies > 0 %}
+    <div class="distribution-bar-wrap">
+      <div class="distribution-track" aria-label="Copy distribution">
+        <div class="dist-seg-available" style="width: {% widthratio available_copies total_copies 100 %}%;" title="Available: {{ available_copies }}"></div>
+        <div class="dist-seg-issued" style="width: {% widthratio currently_issued total_copies 100 %}%;" title="Issued: {{ currently_issued }}"></div>
+        {% if overdue_count > 0 %}
+        <div class="dist-seg-overdue" style="width: {% widthratio overdue_count total_copies 100 %}%;" title="Overdue: {{ overdue_count }}"></div>
+        {% endif %}
+      </div>
+      <div class="distribution-legend">
+        <span><span class="dist-dot" style="background: var(--success);"></span>Available ({{ available_copies }})</span>
+        <span><span class="dist-dot" style="background: var(--info);"></span>Currently Issued ({{ currently_issued }})</span>
+        <span><span class="dist-dot" style="background: var(--danger);"></span>Overdue ({{ overdue_count }})</span>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- ═══════════════════ INSIGHTS: OVERDUE & RECENT ACTIVITY ═══════════════════ -->
+<div class="dashboard-insights-grid">
+
+  <div class="card-panel">
+    <div class="card-panel-header">
+      <h2 class="card-panel-title">
+        <i class="bi bi-exclamation-octagon"></i>Overdue Attention
+      </h2>
+      <span class="status-badge status-overdue">{{ overdue_count }} overdue</span>
+    </div>
+    {% if overdue_count > 0 %}
+    <div class="activity-list">
+      {% for rec in all_records %}
+        {% if rec.status == 'issued' and rec.is_overdue %}
+        <div class="activity-item">
+          <div class="activity-dot activity-dot-overdue">
+            <i class="bi bi-exclamation-lg"></i>
+          </div>
+          <div class="activity-content">
+            <div class="activity-title">{{ rec.book.title }}</div>
+            <div class="activity-meta">
+              {{ rec.student.get_full_name|default:rec.student.username }} (@{{ rec.student.username }}) &bull; Due {{ rec.due_date|date:"d M Y" }}
+            </div>
+          </div>
+          <span class="book-id-badge">{{ rec.book.book_id }}</span>
+        </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state" style="padding: 32px 20px;">
+      <div class="empty-state-illustration" style="width: 110px; height: 82px;">
+        <img src="/static/images/empty-books.jpg" alt="No overdue books" onerror="this.style.display='none'" />
+      </div>
+      <div class="empty-state-title">No overdue books</div>
+      <div class="empty-state-desc">All active student loans are currently within their 7-day borrowing window.</div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="card-panel">
+    <div class="card-panel-header">
+      <h2 class="card-panel-title">
+        <i class="bi bi-activity"></i>Recent Circulation Activity
+      </h2>
+      <span class="badge-count">Latest 5</span>
+    </div>
+    {% if all_records %}
+    <div class="activity-list">
+      {% for rec in all_records|slice:":5" %}
+      <div class="activity-item">
+        <div class="activity-dot {% if rec.status == 'returned' %}activity-dot-returned{% elif rec.is_overdue %}activity-dot-overdue{% else %}activity-dot-issued{% endif %}">
+          <i class="bi bi-{% if rec.status == 'returned' %}arrow-return-left{% elif rec.is_overdue %}exclamation{% else %}bookmark-plus{% endif %}"></i>
+        </div>
+        <div class="activity-content">
+          <div class="activity-title">{{ rec.book.title }}</div>
+          <div class="activity-meta">
+            {{ rec.student.get_full_name|default:rec.student.username }}
+            {% if rec.status == 'returned' %}
+              returned on {{ rec.return_date|date:"d M Y" }}{% if rec.fine > 0 %} &bull; Fine ₹{{ rec.fine }}{% endif %}
+            {% else %}
+              issued {{ rec.issue_date|date:"d M Y" }} &bull; Due {{ rec.due_date|date:"d M Y" }}
+            {% endif %}
+          </div>
+        </div>
+        {% if rec.status == 'issued' %}
+          {% if rec.is_overdue %}
+            <span class="status-badge status-overdue">Overdue</span>
+          {% else %}
+            <span class="status-badge status-issued">Issued</span>
+          {% endif %}
+        {% else %}
+          <span class="status-badge status-returned">Returned</span>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state" style="padding: 32px 20px;">
+      <div class="empty-state-icon"><i class="bi bi-journal"></i></div>
+      <div class="empty-state-title">No circulation activity</div>
+      <div class="empty-state-desc">Book issues and returns will appear here automatically.</div>
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+
+<!-- ═══════════════════ ALL ISSUE RECORDS TABLE ═══════════════════ -->
+<div class="card-panel" id="circulation-records">
+  <div class="card-panel-header">
+    <h2 class="card-panel-title">
+      <i class="bi bi-table"></i>All Circulation Records
+    </h2>
+    <span class="badge-count">{{ records|length }} matching</span>
+  </div>
+
+  <form method="get" action="{% url 'librarian_dashboard' %}#circulation-records" class="filter-bar">
+    <div class="filter-search">
+      <i class="bi bi-search filter-search-icon"></i>
+      <input
+        type="text"
+        name="q"
+        class="filter-search-input"
+        placeholder="Search by student, book title, or Book ID…"
+        value="{{ search_q }}"
+      />
+    </div>
+
+    <select name="student" class="filter-select" aria-label="Filter by student">
+      <option value="">All Students</option>
+      {% for stu in students %}
+        <option value="{{ stu.id }}" {% if student_filter == stu.id|stringformat:"s" %}selected{% endif %}>
+          {{ stu.get_full_name|default:stu.username }} (@{{ stu.username }})
+        </option>
+      {% endfor %}
+    </select>
+
+    <select name="status" class="filter-select" aria-label="Filter by status">
+      <option value="" {% if not status_filter %}selected{% endif %}>All Statuses</option>
+      <option value="issued" {% if status_filter == 'issued' %}selected{% endif %}>Issued</option>
+      <option value="returned" {% if status_filter == 'returned' %}selected{% endif %}>Returned</option>
+      <option value="overdue" {% if status_filter == 'overdue' %}selected{% endif %}>Overdue</option>
+    </select>
+
+    <div class="d-flex align-items-center gap-2">
+      <input
+        type="date"
+        name="date_from"
+        class="filter-select"
+        style="background-image: none; padding-right: 12px;"
+        value="{{ date_from }}"
+        title="Issued from date"
+        aria-label="Issued from date"
+      />
+      <span class="text-muted-cell" style="font-size: 12px;">to</span>
+      <input
+        type="date"
+        name="date_to"
+        class="filter-select"
+        style="background-image: none; padding-right: 12px;"
+        value="{{ date_to }}"
+        title="Issued to date"
+        aria-label="Issued to date"
+      />
+    </div>
+
+    <button type="submit" class="btn-filter">
+      <i class="bi bi-funnel"></i>Apply Filter
+    </button>
+
+    <a href="{% url 'librarian_dashboard' %}#circulation-records" class="btn-clear-filter {% if not has_active_filters %}opacity-75{% endif %}">
+      <i class="bi bi-arrow-counterclockwise"></i>Reset Filters
+    </a>
+  </form>
+
+  <div class="table-responsive">
+    {% if records %}
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Username</th>
+          <th>Book ID</th>
+          <th>Book Title</th>
+          <th>Issue Date</th>
+          <th>Due Date</th>
+          <th>Return Date</th>
+          <th>Fine</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for rec in records %}
+        <tr class="{% if rec.status == 'issued' and rec.is_overdue %}row-overdue{% elif rec.status == 'returned' %}row-returned{% endif %}">
+          <td class="font-medium">{{ rec.student.get_full_name|default:rec.student.username }}</td>
+          <td><span class="username-tag">@{{ rec.student.username }}</span></td>
+          <td><span class="book-id-badge">{{ rec.book.book_id }}</span></td>
+          <td class="book-title-cell">{{ rec.book.title }}</td>
+          <td>{{ rec.issue_date|date:"d M Y" }}</td>
+          <td>
+            {{ rec.due_date|date:"d M Y" }}
+            {% if rec.status == 'issued' and rec.is_overdue %}
+              <span class="overdue-tag"><i class="bi bi-exclamation-circle-fill"></i>Late</span>
+            {% endif %}
+          </td>
+          <td>{{ rec.return_date|date:"d M Y"|default:"—" }}</td>
+          <td>
+            {% if rec.fine > 0 %}
+              <span class="fine-amount">₹{{ rec.fine }}</span>
+            {% else %}
+              <span class="text-muted-cell">—</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if rec.status == 'issued' %}
+              {% if rec.is_overdue %}
+                <span class="status-badge status-overdue">Overdue</span>
+              {% else %}
+                <span class="status-badge status-issued">Issued</span>
+              {% endif %}
+            {% else %}
+              <span class="status-badge status-returned">Returned</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-state-illustration">
+        <img src="/static/images/empty-books.jpg" alt="No records found" onerror="this.style.display='none'" />
+      </div>
+      <div class="empty-state-title">No records found</div>
+      <div class="empty-state-desc">Try adjusting your search query or clearing the active status filter.</div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

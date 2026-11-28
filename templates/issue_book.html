@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Issue Book – Campus Library Desk{% endblock %}
+{% block breadcrumb_label %}Issue Book{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-eyebrow">
+      <i class="bi bi-bookmark-plus"></i>
+      <span>Circulation Desk</span>
+    </div>
+    <h1 class="page-title">Issue Book</h1>
+    <p class="page-subtitle">Review loan terms and confirm issuance to your student account.</p>
+  </div>
+  <div class="header-actions">
+    <a href="{% url 'catalogue' %}" class="btn-secondary-custom">
+      <i class="bi bi-arrow-left"></i>Back to Catalogue
+    </a>
+  </div>
+</div>
+
+<div class="issue-return-layout">
+  <!-- LEFT: VISUAL BOOK COVER SUMMARY -->
+  <div class="book-info-card">
+    <div class="book-cover-visual">
+      <img src="/static/images/cover-1.svg" alt="{{ book.title }}" onerror="this.src='/static/images/cover-placeholder.svg'" />
+      <div class="book-card-cover-overlay">
+        <div class="book-card-top-meta">
+          <span class="book-cover-id">{{ book.book_id }}</span>
+        </div>
+        <div>
+          <h2 class="book-cover-title">{{ book.title }}</h2>
+          <p class="book-cover-author"><i class="bi bi-person me-1"></i>{{ book.author }}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="book-info-copies">
+      <span class="copies-label">Copies Available</span>
+      <span class="copies-value {% if book.available_copies == 0 %}text-danger{% endif %}">
+        {{ book.available_copies }} / {{ book.total_copies }}
+      </span>
+    </div>
+  </div>
+
+  <!-- RIGHT: CONFIRMATION CARD -->
+  <div class="confirm-card">
+    {% if errors %}
+    <div class="confirm-error-panel">
+      <div class="confirm-error-icon"><i class="bi bi-exclamation-triangle-fill"></i></div>
+      <div>
+        <h3 class="confirm-error-title">Cannot Issue This Book</h3>
+        {% for error in errors %}
+        <p class="confirm-error-msg">{{ error }}</p>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="mt-4">
+      <a href="{% url 'catalogue' %}" class="btn-secondary-custom">
+        <i class="bi bi-arrow-left"></i>Return to Catalogue
+      </a>
+    </div>
+
+    {% else %}
+    <div class="confirm-panel confirm-panel-issue">
+      <div class="confirm-panel-icon"><i class="bi bi-bookmark-plus-fill"></i></div>
+      <div>
+        <h3 class="confirm-title">Confirm Book Issuance</h3>
+        <p class="confirm-desc">This book will be checked out to your library account for 7 days.</p>
+      </div>
+    </div>
+
+    <div class="confirm-details-grid">
+      <div class="confirm-detail">
+        <span class="confirm-detail-label">Borrower</span>
+        <span class="confirm-detail-value">{{ user.get_full_name|default:user.username }}</span>
+      </div>
+      <div class="confirm-detail">
+        <span class="confirm-detail-label">Issue Date</span>
+        <span class="confirm-detail-value tabular-nums">{% now "d M Y" %}</span>
+      </div>
+      <div class="confirm-detail">
+        <span class="confirm-detail-label">Due Date (7 Days)</span>
+        <span class="confirm-detail-value due-date-highlight tabular-nums">{{ due_date|date:"d M Y" }}</span>
+      </div>
+      <div class="confirm-detail">
+        <span class="confirm-detail-label">Late Fee Policy</span>
+        <span class="confirm-detail-value">₹2 / day (capped at ₹50)</span>
+      </div>
+    </div>
+
+    <div class="confirm-notice">
+      <i class="bi bi-info-circle-fill"></i>
+      <span>
+        Please return this book on or before <strong>{{ due_date|date:"d M Y" }}</strong>.
+        Late returns incur a fine of <strong>₹2 per day</strong>, up to a maximum of <strong>₹50</strong>.
+      </span>
+    </div>
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-actions">
+        <a href="{% url 'catalogue' %}" class="btn-secondary-custom">
+          <i class="bi bi-x-circle"></i>Cancel
+        </a>
+        <button type="submit" class="btn-primary-custom">
+          <i class="bi bi-bookmark-plus-fill"></i>Confirm Issuance
+        </button>
+      </div>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

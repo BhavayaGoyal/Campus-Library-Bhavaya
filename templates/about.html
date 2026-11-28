@@ -1,0 +1,296 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}About – Campus Library Desk{% endblock %}
+{% block breadcrumb_label %}About Portal{% endblock %}
+
+{% block content %}
+<div class="about-page-wrap">
+
+  <!-- ═══════════════════ 1. HERO SECTION ═══════════════════ -->
+  <section class="about-hero-section">
+    <div class="about-hero-content">
+      <div class="about-hero-badge">
+        <i class="bi bi-book-half"></i>
+        <span>Campus Library Desk</span>
+      </div>
+      <h1 class="about-hero-headline">Redefining the Way Campus Libraries Work.</h1>
+      <p class="about-hero-lead">
+        A modern, role-based library circulation and catalogue platform built to replace manual registers
+        with real-time book availability, structured borrowing, and transparent fine tracking.
+      </p>
+      <div class="header-actions mt-2">
+        {% if user.is_authenticated %}
+          <a href="{% url 'catalogue' %}" class="btn-cta-light">
+            <i class="bi bi-journals"></i>Explore Book Catalogue
+          </a>
+        {% else %}
+          <a href="{% url 'login' %}" class="btn-cta-light">
+            <i class="bi bi-box-arrow-in-right"></i>Sign In to Portal
+          </a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="about-hero-media">
+      <img
+        src="/static/images/login-library.jpg"
+        alt="Modern university library reading room"
+        onerror="this.src='/static/images/student-hero.svg'"
+      />
+    </div>
+  </section>
+
+  <!-- ═══════════════════ 2. ABOUT THE PROJECT ═══════════════════ -->
+  <section>
+    <div class="about-section-head">
+      <div class="about-section-eyebrow">About the Project</div>
+      <h2 class="about-section-title">Designed for Academic Clarity &amp; Speed</h2>
+    </div>
+
+    <div class="about-story-grid">
+      <div class="about-story-visual">
+        <img
+          src="/static/images/student-hero.svg"
+          alt="Campus Library Desk workspace illustration"
+          onerror="this.src='/static/images/empty-books.jpg'"
+        />
+      </div>
+
+      <div>
+        <p style="font-size: 14.5px; color: var(--text); line-height: 1.7; margin-bottom: 12px;">
+          <strong>Campus Library Desk</strong> was developed to modernize day-to-day college library operations.
+          Traditional paper ledgers and disconnected spreadsheets make it difficult to verify stock counts,
+          enforce borrowing limits, or track overdue books accurately.
+        </p>
+        <p style="font-size: 14px; color: var(--text-muted); line-height: 1.7; margin-bottom: 0;">
+          By bringing catalogue discovery, atomic book issuance, return verification, and server-side fine calculation
+          into a single unified web portal, both students and librarians get immediate clarity.
+        </p>
+
+        <div class="about-role-split">
+          <div class="about-role-box">
+            <h4><i class="bi bi-mortarboard"></i>For Students</h4>
+            <p>Browse live book availability, issue up to 3 books with 7-day due dates, and return books with transparent fine breakdowns.</p>
+          </div>
+          <div class="about-role-box">
+            <h4><i class="bi bi-shield-check"></i>For Librarians</h4>
+            <p>Manage book inventory, register student accounts, monitor overdue loans, and filter circulation records in seconds.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ 3. OUR KEY FEATURES ═══════════════════ -->
+  <section>
+    <div class="about-section-head">
+      <div class="about-section-eyebrow">Capabilities</div>
+      <h2 class="about-section-title">Our Key Features</h2>
+    </div>
+
+    <div class="about-features-grid">
+      <div class="about-feature-card">
+        <div class="about-feature-icon"><i class="bi bi-shield-lock"></i></div>
+        <h3>Secure User Authentication</h3>
+        <p>Django session authentication with role-based access control and server-side account lockout after 3 consecutive failed attempts.</p>
+      </div>
+
+      <div class="about-feature-card is-dark">
+        <div class="about-feature-icon"><i class="bi bi-journals"></i></div>
+        <h3>Book Catalogue Management</h3>
+        <p>Search books by Book ID, title, or author with live copy availability, while librarians add, edit, or safely remove titles.</p>
+      </div>
+
+      <div class="about-feature-card">
+        <div class="about-feature-icon"><i class="bi bi-arrow-left-right"></i></div>
+        <h3>Book Issuing &amp; Returning</h3>
+        <p>Atomic database transactions update available copies in real time, enforce the 3-book limit, and prevent duplicate active loans.</p>
+      </div>
+
+      <div class="about-feature-card is-dark">
+        <div class="about-feature-icon"><i class="bi bi-calendar-check"></i></div>
+        <h3>Automatic Due Date Tracking</h3>
+        <p>Every issued book automatically receives a 7-day return deadline with visual indicators for upcoming due dates and overdue loans.</p>
+      </div>
+
+      <div class="about-feature-card">
+        <div class="about-feature-icon"><i class="bi bi-currency-rupee"></i></div>
+        <h3>Fine Calculation</h3>
+        <p>Late fees are computed strictly on the backend at ₹2 per day after the due date, capped at ₹50 per book, with zero client tampering.</p>
+      </div>
+
+      <div class="about-feature-card is-dark">
+        <div class="about-feature-icon"><i class="bi bi-grid-1x2"></i></div>
+        <h3>Student &amp; Librarian Dashboards</h3>
+        <p>Dedicated workspaces tailored to each role—personal loan tracking for students and full circulation analytics for librarians.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ 4. HOW IT WORKS ═══════════════════ -->
+  <section class="workflow-panel">
+    <div class="about-section-head">
+      <div class="about-section-eyebrow">Circulation Workflow</div>
+      <h2 class="about-section-title">How It Works</h2>
+    </div>
+
+    <div class="workflow-steps">
+      <div class="workflow-step">
+        <span class="workflow-step-num">Step 01</span>
+        <div class="workflow-step-icon"><i class="bi bi-box-arrow-in-right"></i></div>
+        <h4>Login</h4>
+        <p>Sign in securely with your student or librarian credentials.</p>
+      </div>
+
+      <div class="workflow-step">
+        <span class="workflow-step-num">Step 02</span>
+        <div class="workflow-step-icon"><i class="bi bi-search"></i></div>
+        <h4>Browse Books</h4>
+        <p>Search the catalogue and check real-time copy availability.</p>
+      </div>
+
+      <div class="workflow-step">
+        <span class="workflow-step-num">Step 03</span>
+        <div class="workflow-step-icon"><i class="bi bi-bookmark-plus"></i></div>
+        <h4>Issue Book</h4>
+        <p>Borrow an available title with an automatic 7-day due date.</p>
+      </div>
+
+      <div class="workflow-step">
+        <span class="workflow-step-num">Step 04</span>
+        <div class="workflow-step-icon"><i class="bi bi-arrow-return-left"></i></div>
+        <h4>Return Book</h4>
+        <p>Submit your return date and restore stock availability.</p>
+      </div>
+
+      <div class="workflow-step">
+        <span class="workflow-step-num">Step 05</span>
+        <div class="workflow-step-icon"><i class="bi bi-calculator"></i></div>
+        <h4>Fine Calculation</h4>
+        <p>Automatic ₹2/day fine (max ₹50) if returned past the due date.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ 5. TECHNOLOGY STACK ═══════════════════ -->
+  <section>
+    <div class="about-section-head">
+      <div class="about-section-eyebrow">Built With</div>
+      <h2 class="about-section-title">Technology Stack</h2>
+    </div>
+
+    <div class="tech-grid">
+      <div class="tech-card">
+        <div class="tech-card-icon"><i class="bi bi-filetype-py"></i></div>
+        <div class="tech-card-name">Python</div>
+        <div class="tech-card-role">Core Language</div>
+      </div>
+
+      <div class="tech-card">
+        <div class="tech-card-icon"><i class="bi bi-layers"></i></div>
+        <div class="tech-card-name">Django</div>
+        <div class="tech-card-role">MVT Framework</div>
+      </div>
+
+      <div class="tech-card">
+        <div class="tech-card-icon"><i class="bi bi-database"></i></div>
+        <div class="tech-card-name">SQLite</div>
+        <div class="tech-card-role">Relational DB</div>
+      </div>
+
+      <div class="tech-card">
+        <div class="tech-card-icon"><i class="bi bi-filetype-html"></i></div>
+        <div class="tech-card-name">HTML</div>
+        <div class="tech-card-role">Semantic Markup</div>
+      </div>
+
+      <div class="tech-card">
+        <div class="tech-card-icon"><i class="bi bi-filetype-css"></i></div>
+        <div class="tech-card-name">CSS</div>
+        <div class="tech-card-role">Design System</div>
+      </div>
+
+      <div class="tech-card">
+        <div class="tech-card-icon"><i class="bi bi-bootstrap"></i></div>
+        <div class="tech-card-name">Bootstrap</div>
+        <div class="tech-card-role">Grid &amp; Icons</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ 6. WHY CAMPUS LIBRARY DESK? ═══════════════════ -->
+  <section class="benefits-grid">
+    <div>
+      <div class="about-section-head">
+        <div class="about-section-eyebrow">Key Advantages</div>
+        <h2 class="about-section-title">Why Campus Library Desk?</h2>
+      </div>
+
+      <div class="benefit-list">
+        <div class="benefit-item">
+          <i class="bi bi-check-circle-fill"></i>
+          <div>
+            <strong>Reduces manual paperwork</strong>
+            <span>Eliminates handwritten issue registers and manual fine calculations.</span>
+          </div>
+        </div>
+        <div class="benefit-item">
+          <i class="bi bi-check-circle-fill"></i>
+          <div>
+            <strong>Saves time for students and librarians</strong>
+            <span>Instant search, one-click issue confirmation, and quick return workflows.</span>
+          </div>
+        </div>
+        <div class="benefit-item">
+          <i class="bi bi-check-circle-fill"></i>
+          <div>
+            <strong>Makes book availability easier to track</strong>
+            <span>Real-time copy counters update atomically on every issue and return.</span>
+          </div>
+        </div>
+        <div class="benefit-item">
+          <i class="bi bi-check-circle-fill"></i>
+          <div>
+            <strong>Improves record organization</strong>
+            <span>Filterable circulation logs by student, status, search query, and date range.</span>
+          </div>
+        </div>
+        <div class="benefit-item">
+          <i class="bi bi-check-circle-fill"></i>
+          <div>
+            <strong>Provides centralized library management</strong>
+            <span>One unified portal for inventory, student accounts, and overdue oversight.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="benefits-photo">
+      <img
+        src="/static/images/empty-books.jpg"
+        alt="Organized hardcover library books"
+        onerror="this.src='/static/images/student-hero.svg'"
+      />
+    </div>
+  </section>
+
+  <!-- ═══════════════════ 7. FINAL CALL-TO-ACTION ═══════════════════ -->
+  <section class="about-cta-banner">
+    <h2 class="about-cta-title">Making Library Management Simpler, Smarter and Faster.</h2>
+    <p class="about-cta-sub">
+      Ready to explore the collection or check your active book loans? Jump straight into the portal.
+    </p>
+    {% if user.is_authenticated %}
+      <a href="{% url 'catalogue' %}" class="btn-cta-light">
+        <i class="bi bi-journals"></i>Go to Book Catalogue
+      </a>
+    {% else %}
+      <a href="{% url 'login' %}" class="btn-cta-light">
+        <i class="bi bi-box-arrow-in-right"></i>Sign In Now
+      </a>
+    {% endif %}
+  </section>
+
+</div>
+{% endblock %}

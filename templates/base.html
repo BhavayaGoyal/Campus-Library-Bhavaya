@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Campus Library Desk{% endblock %}</title>
+
+  <!-- Google Fonts: Playfair Display & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Bootstrap 5 CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+  <!-- Bootstrap Icons CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+
+  <!-- Custom Design System -->
+  <link rel="stylesheet" href="/static/css/style.css" />
+
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+{% if user.is_authenticated %}
+<!-- ═══════════════════════════════════════════════════════════════════════
+     SIDEBAR NAVIGATION
+═══════════════════════════════════════════════════════════════════════ -->
+<aside class="sidebar" id="sidebar" aria-label="Primary Navigation">
+  <div class="sidebar-brand">
+    <div class="brand-icon">
+      <i class="bi bi-book-half"></i>
+    </div>
+    <div class="brand-text">
+      <span class="brand-name">Campus Library</span>
+      <span class="brand-sub">Desk Portal</span>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Workspace</div>
+
+    {% if user.profile.role == 'librarian' %}
+      <a href="{% url 'librarian_dashboard' %}" class="nav-item {% if request.resolver_match.url_name == 'librarian_dashboard' %}active{% endif %}">
+        <i class="bi bi-grid-1x2"></i>
+        <span>Dashboard</span>
+      </a>
+      <a href="{% url 'catalogue' %}" class="nav-item {% if request.resolver_match.url_name == 'catalogue' %}active{% endif %}">
+        <i class="bi bi-journals"></i>
+        <span>Book Catalogue</span>
+      </a>
+      <a href="{% url 'add_book' %}" class="nav-item {% if request.resolver_match.url_name == 'add_book' %}active{% endif %}">
+        <i class="bi bi-plus-square"></i>
+        <span>Add Book</span>
+      </a>
+      <a href="{% url 'register_student' %}" class="nav-item {% if request.resolver_match.url_name == 'register_student' %}active{% endif %}">
+        <i class="bi bi-person-plus"></i>
+        <span>Register Student</span>
+      </a>
+    {% else %}
+      <a href="{% url 'student_dashboard' %}" class="nav-item {% if request.resolver_match.url_name == 'student_dashboard' %}active{% endif %}">
+        <i class="bi bi-grid-1x2"></i>
+        <span>My Dashboard</span>
+      </a>
+      <a href="{% url 'catalogue' %}" class="nav-item {% if request.resolver_match.url_name == 'catalogue' %}active{% endif %}">
+        <i class="bi bi-journals"></i>
+        <span>Browse Books</span>
+      </a>
+      <a href="{% url 'student_dashboard' %}#my-books-table" class="nav-item">
+        <i class="bi bi-bookmark-check"></i>
+        <span>My Issued Books</span>
+      </a>
+    {% endif %}
+
+    <div class="nav-section-label mt-3">Information</div>
+    <a href="{% url 'about' %}" class="nav-item {% if request.resolver_match.url_name == 'about' %}active{% endif %}">
+      <i class="bi bi-info-circle"></i>
+      <span>About Portal</span>
+    </a>
+  </nav>
+
+  <!-- User Profile & Logout Footer -->
+  <div class="sidebar-footer">
+    <div class="sidebar-user-card">
+      <div class="user-avatar">
+        {{ user.first_name|first|upper|default:user.username|first|upper }}
+      </div>
+      <div class="user-info">
+        <span class="user-name">{{ user.get_full_name|default:user.username }}</span>
+        <span class="user-role badge-role-{% if user.profile.role == 'librarian' %}lib{% else %}stu{% endif %}">
+          {{ user.profile.role|capfirst }}
+        </span>
+      </div>
+    </div>
+    <a href="{% url 'logout' %}" class="nav-item nav-logout">
+      <i class="bi bi-box-arrow-right"></i>
+      <span>Sign Out</span>
+    </a>
+  </div>
+</aside>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     MAIN CONTENT SHELL
+═══════════════════════════════════════════════════════════════════════ -->
+<div class="main-wrapper" id="main-wrapper">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle navigation menu">
+        <i class="bi bi-list"></i>
+      </button>
+      <div class="page-breadcrumb">
+        <span class="breadcrumb-root d-none d-sm-inline">Campus Library Desk</span>
+        <span class="breadcrumb-sep d-none d-sm-inline">/</span>
+        <span class="breadcrumb-label">{% block breadcrumb_label %}Dashboard{% endblock %}</span>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <div class="topbar-date d-none d-md-inline-flex">
+        <i class="bi bi-calendar3"></i>
+        <span id="current-date"></span>
+      </div>
+      <div class="topbar-user-chip">
+        <div class="chip-avatar">{{ user.first_name|first|upper|default:user.username|first|upper }}</div>
+        <span class="chip-name d-none d-sm-inline">{{ user.get_full_name|default:user.username }}</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- FLASH MESSAGES -->
+  {% if messages %}
+  <div class="messages-container">
+    {% for message in messages %}
+    <div class="alert-flash alert-flash-{{ message.tags }}" role="alert">
+      <i class="bi bi-{% if message.tags == 'success' %}check-circle-fill{% elif message.tags == 'danger' %}exclamation-triangle-fill{% elif message.tags == 'warning' %}exclamation-circle-fill{% else %}info-circle-fill{% endif %}"></i>
+      <span>{{ message }}</span>
+      <button class="alert-close" onclick="this.parentElement.remove()" aria-label="Dismiss notification">
+        <i class="bi bi-x"></i>
+      </button>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- PAGE CONTENT -->
+  <main class="page-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="page-footer">
+    <span>Campus Library Desk &mdash; Academic Library Management System</span>
+  </footer>
+</div>
+
+<!-- Mobile Sidebar Overlay -->
+<div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+{% else %}
+  {% block auth_content %}{% endblock %}
+{% endif %}
+
+<!-- Bootstrap 5 JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Custom UI Script -->
+<script src="/static/js/script.js"></script>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>

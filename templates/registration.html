@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Register Student – Campus Library Desk{% endblock %}
+{% block breadcrumb_label %}Register Student{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-eyebrow">
+      <i class="bi bi-person-plus"></i>
+      <span>Student Accounts</span>
+    </div>
+    <h1 class="page-title">Register Student</h1>
+    <p class="page-subtitle">Provision a new student library account with standard borrowing privileges.</p>
+  </div>
+  <div class="header-actions">
+    <a href="{% url 'librarian_dashboard' %}" class="btn-secondary-custom">
+      <i class="bi bi-arrow-left"></i>Back to Dashboard
+    </a>
+  </div>
+</div>
+
+<div class="form-card">
+  <div class="form-section-title">Student Profile &amp; Credentials</div>
+  <form method="post" novalidate>
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+    <div class="alert-flash alert-flash-danger mb-4">
+      <i class="bi bi-exclamation-triangle-fill"></i>
+      <span>{{ form.non_field_errors.0 }}</span>
+    </div>
+    {% endif %}
+
+    <div class="form-row-2">
+      <div class="form-group-custom">
+        <label class="form-label-custom" for="{{ form.first_name.id_for_label }}">
+          <i class="bi bi-person"></i>First Name
+        </label>
+        {{ form.first_name }}
+        {% if form.first_name.errors %}
+          <div class="form-error">{{ form.first_name.errors.0 }}</div>
+        {% endif %}
+      </div>
+      <div class="form-group-custom">
+        <label class="form-label-custom" for="{{ form.last_name.id_for_label }}">
+          <i class="bi bi-person"></i>Last Name
+        </label>
+        {{ form.last_name }}
+        {% if form.last_name.errors %}
+          <div class="form-error">{{ form.last_name.errors.0 }}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="form-row-2 mt-3">
+      <div class="form-group-custom">
+        <label class="form-label-custom" for="{{ form.username.id_for_label }}">
+          <i class="bi bi-at"></i>Username
+        </label>
+        {{ form.username }}
+        {% if form.username.errors %}
+          <div class="form-error">{{ form.username.errors.0 }}</div>
+        {% endif %}
+      </div>
+      <div class="form-group-custom">
+        <label class="form-label-custom" for="{{ form.email.id_for_label }}">
+          <i class="bi bi-envelope"></i>Email Address
+        </label>
+        {{ form.email }}
+        {% if form.email.errors %}
+          <div class="form-error">{{ form.email.errors.0 }}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="form-row-2 mt-3">
+      <div class="form-group-custom">
+        <label class="form-label-custom" for="{{ form.password.id_for_label }}">
+          <i class="bi bi-lock"></i>Password
+        </label>
+        {{ form.password }}
+        {% if form.password.errors %}
+          <div class="form-error">{{ form.password.errors.0 }}</div>
+        {% endif %}
+        <div class="form-hint">Minimum 8 characters</div>
+      </div>
+      <div class="form-group-custom">
+        <label class="form-label-custom" for="{{ form.confirm_password.id_for_label }}">
+          <i class="bi bi-shield-check"></i>Confirm Password
+        </label>
+        {{ form.confirm_password }}
+        {% if form.confirm_password.errors %}
+          <div class="form-error">{{ form.confirm_password.errors.0 }}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="confirm-notice mt-4">
+      <i class="bi bi-info-circle-fill"></i>
+      <span>
+        This account will be assigned the <strong>Student</strong> role, allowing catalogue browsing and up to 3 simultaneous book loans.
+      </span>
+    </div>
+
+    <div class="form-actions">
+      <a href="{% url 'librarian_dashboard' %}" class="btn-secondary-custom">
+        <i class="bi bi-x-circle"></i>Cancel
+      </a>
+      <button type="submit" class="btn-primary-custom">
+        <i class="bi bi-person-plus"></i>Create Student Account
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Delete Book – Campus Library Desk{% endblock %}
+{% block breadcrumb_label %}Delete Book{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-eyebrow">
+      <i class="bi bi-trash"></i>
+      <span>Catalogue Management</span>
+    </div>
+    <h1 class="page-title">Delete Book</h1>
+    <p class="page-subtitle">Review impact before permanently removing this title from the catalogue.</p>
+  </div>
+  <div class="header-actions">
+    <a href="{% url 'catalogue' %}" class="btn-secondary-custom">
+      <i class="bi bi-arrow-left"></i>Back to Catalogue
+    </a>
+  </div>
+</div>
+
+<div class="confirm-card" style="max-width: 640px;">
+  {% if active_issues > 0 %}
+  <div class="confirm-panel confirm-panel-danger">
+    <div class="confirm-panel-icon"><i class="bi bi-lock-fill"></i></div>
+    <div>
+      <h3 class="confirm-title">Deletion Blocked</h3>
+      <p class="confirm-desc">
+        <strong>{{ book.title }}</strong> currently has
+        <strong>{{ active_issues }} active issue record(s)</strong> and cannot be deleted until all copies are returned.
+      </p>
+    </div>
+  </div>
+  <a href="{% url 'catalogue' %}" class="btn-secondary-custom mt-2">
+    <i class="bi bi-arrow-left"></i>Return to Catalogue
+  </a>
+
+  {% else %}
+  <div class="confirm-panel confirm-panel-danger">
+    <div class="confirm-panel-icon"><i class="bi bi-trash-fill"></i></div>
+    <div>
+      <h3 class="confirm-title">Confirm Permanent Deletion</h3>
+      <p class="confirm-desc">Are you sure you want to remove this book from the library catalogue?</p>
+    </div>
+  </div>
+
+  <div class="confirm-details-grid">
+    <div class="confirm-detail">
+      <span class="confirm-detail-label">Book ID</span>
+      <span class="confirm-detail-value"><span class="book-id-badge">{{ book.book_id }}</span></span>
+    </div>
+    <div class="confirm-detail">
+      <span class="confirm-detail-label">Title</span>
+      <span class="confirm-detail-value">{{ book.title }}</span>
+    </div>
+    <div class="confirm-detail">
+      <span class="confirm-detail-label">Author</span>
+      <span class="confirm-detail-value">{{ book.author }}</span>
+    </div>
+    <div class="confirm-detail">
+      <span class="confirm-detail-label">Inventory</span>
+      <span class="confirm-detail-value tabular-nums">{{ book.total_copies }} total / {{ book.available_copies }} available</span>
+    </div>
+  </div>
+
+  <div class="confirm-notice confirm-notice-danger">
+    <i class="bi bi-exclamation-triangle-fill"></i>
+    <span>This action is <strong>permanent and irreversible</strong>. The book and its metadata will be removed.</span>
+  </div>
+
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-actions">
+      <a href="{% url 'catalogue' %}" class="btn-secondary-custom">
+        <i class="bi bi-x-circle"></i>Cancel
+      </a>
+      <button type="submit" class="btn-danger-custom">
+        <i class="bi bi-trash-fill"></i>Yes, Delete Book
+      </button>
+    </div>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}
